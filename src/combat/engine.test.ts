@@ -9,6 +9,7 @@ import {
   duplicateEncounter,
   nextTurn,
   pauseEncounter,
+  refreshCreatureSnapshot,
   resumeCombatant,
   rollAllCreatureGroupInitiatives,
   rollCreatureGroupInitiative,
@@ -114,6 +115,27 @@ describe('combat engine', () => {
 
     expect(updated.creatureGroups).toHaveLength(2)
     expect(updated.creatureSnapshots.goblin).toEqual(goblin)
+  })
+
+  it('refreshes a draft snapshot from the current library creature without changing its groups', () => {
+    const updatedCreature = { ...creature, name: 'Ash Wyrmling Elder', ac: 17, hpAverage: 24 }
+    const updated = refreshCreatureSnapshot(encounter, updatedCreature)
+
+    expect(updated.creatureSnapshots[creature.id]).toEqual(updatedCreature)
+    expect(updated.creatureSnapshots[creature.id]).not.toBe(updatedCreature)
+    expect(updated.creatureGroups).toEqual(encounter.creatureGroups)
+    expect(updated.status).toBe('draft')
+  })
+
+  it('rejects refreshing a creature snapshot outside its draft encounter', () => {
+    const activeEncounter = { ...encounter, status: 'active' as const }
+
+    expect(() => refreshCreatureSnapshot(activeEncounter, creature)).toThrow(
+      'Only draft encounters can refresh creature stats.',
+    )
+    expect(() =>
+      refreshCreatureSnapshot(encounter, { ...creature, id: 'not-in-encounter' }),
+    ).toThrow('Creature not-in-encounter is not part of this encounter.')
   })
 
   it('updates and removes creature groups while preserving per-creature quantity rules', () => {

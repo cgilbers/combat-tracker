@@ -7,6 +7,7 @@ Combat Tracker is a local-first D&D 5e encounter manager for Dungeon Masters. It
 - Create and manage adventuring parties and player characters.
 - Save, edit, and reuse custom creature stat blocks.
 - Start and run encounters with initiative order and HP tracking.
+- Refresh a draft encounter's creature stats from the saved creature library.
 - Import SRD creature data when connected and keep the cache for later offline use.
 
 ## SRD data and attribution
