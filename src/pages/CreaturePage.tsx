@@ -130,6 +130,7 @@ export function CreaturePage({
   const [isCreatureSearchOpen, setIsCreatureSearchOpen] = useState(false)
   const [activeCreatureIndex, setActiveCreatureIndex] = useState(-1)
   const [editingCreatureId, setEditingCreatureId] = useState('')
+  const [copiedSrdSpells, setCopiedSrdSpells] = useState<Creature['srdSpells']>()
   const [form, setForm] = useState<CreatureForm>(emptyForm)
   const [validationErrors, setValidationErrors] = useState<string[]>([])
   const [isSaving, setIsSaving] = useState(false)
@@ -142,6 +143,7 @@ export function CreaturePage({
   )
 
   const beginEditing = (creature: Creature) => {
+    setCopiedSrdSpells(undefined)
     setEditingCreatureId(creature.id)
     setSelectedCreatureId(creature.id)
     setCreatureSearch(creature.name)
@@ -151,11 +153,23 @@ export function CreaturePage({
   }
 
   const beginCreating = () => {
+    setCopiedSrdSpells(undefined)
     setEditingCreatureId('')
     setSelectedCreatureId('')
     setCreatureSearch('')
     setIsCreatureSearchOpen(false)
     setForm(emptyForm)
+    setValidationErrors([])
+    setOperationError('')
+  }
+
+  const duplicateAsCustom = () => {
+    if (editingCreature?.source !== 'srd') return
+    setCopiedSrdSpells(editingCreature.srdSpells)
+    setEditingCreatureId('')
+    setSelectedCreatureId('')
+    setCreatureSearch('')
+    setIsCreatureSearchOpen(false)
     setValidationErrors([])
     setOperationError('')
   }
@@ -223,7 +237,7 @@ export function CreaturePage({
       lairActions: parseNamedEntries(form.lairActions),
       spellcasting: optionalText(form.spellcasting),
       spellDescriptions: parseNamedEntries(form.spellDescriptions),
-      srdSpells: editingCreature?.srdSpells,
+      srdSpells: editingCreature?.srdSpells ?? copiedSrdSpells,
       bossResources,
       tags: form.tags
         .split(',')
@@ -386,6 +400,9 @@ export function CreaturePage({
       )}
       {operationError && <p className="mb-4 text-sm text-danger" role="alert">{operationError}</p>}
       <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+        {editingCreature?.source === 'srd' && (
+          <Button onClick={duplicateAsCustom}>Duplicate as custom</Button>
+        )}
         <Button variant="primary" onClick={save} disabled={isSaving}>
           {editingCreature ? 'Save creature changes' : 'Save creature'}
         </Button>
