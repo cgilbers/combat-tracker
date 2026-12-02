@@ -112,6 +112,26 @@ export function addCreatureGroup(
   }
 }
 
+export function refreshCreatureSnapshot(
+  encounter: Encounter,
+  creature: Creature,
+): Encounter {
+  if (encounter.status !== 'draft') {
+    throw new Error('Only draft encounters can refresh creature stats.')
+  }
+  if (!encounter.creatureGroups.some((group) => group.creatureId === creature.id)) {
+    throw new Error(`Creature ${creature.id} is not part of this encounter.`)
+  }
+
+  return {
+    ...encounter,
+    creatureSnapshots: {
+      ...encounter.creatureSnapshots,
+      [creature.id]: structuredClone(creature),
+    },
+  }
+}
+
 export function updateCreatureGroup(
   encounter: Encounter,
   groupId: string,

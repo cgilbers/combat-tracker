@@ -13,6 +13,7 @@ import {
   resumeCombatant,
   rollAllCreatureGroupInitiatives,
   rollCreatureGroupInitiative,
+  refreshCreatureSnapshot,
   removeCreatureGroup,
   startEncounter,
   updateCreatureGroup,
@@ -142,6 +143,12 @@ function App() {
 
   const removeGroup = (groupId: string) => {
     if (encounter) updateEncounter(removeCreatureGroup(encounter, groupId))
+  }
+
+  const refreshCreatureStats = (creatureId: string) => {
+    if (!encounter || encounter.status !== 'draft') return
+    const creature = creatures.find((item) => item.id === creatureId)
+    if (creature) updateEncounter(refreshCreatureSnapshot(encounter, creature))
   }
 
   const deleteEncounterRecord = async (encounterId: string) => {
@@ -528,6 +535,7 @@ function App() {
               onUpdateGroupInitiative={updateGroupInitiative}
               onRollGroupInitiative={rollGroupInitiative}
               onRollAllGroupInitiatives={rollAllGroupInitiatives}
+              onRefreshCreatureStats={refreshCreatureStats}
               onRemoveGroup={removeGroup}
               onStartEncounter={beginEncounter}
               onResumeEncounter={resumeEncounter}

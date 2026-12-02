@@ -23,6 +23,7 @@ type EncounterPageProps = {
   onUpdateGroupInitiative: (groupId: string, value: string) => void
   onRollGroupInitiative: (groupId: string) => void
   onRollAllGroupInitiatives: () => void
+  onRefreshCreatureStats: (creatureId: string) => void
   onRemoveGroup: (groupId: string) => void
   onStartEncounter: (party: Party, initiatives: Record<string, string>) => void
   onResumeEncounter: (encounter: Encounter) => void
@@ -45,6 +46,7 @@ export function EncounterPage({
   onUpdateGroupInitiative,
   onRollGroupInitiative,
   onRollAllGroupInitiatives,
+  onRefreshCreatureStats,
   onRemoveGroup,
   onStartEncounter,
   onResumeEncounter,
@@ -250,13 +252,19 @@ export function EncounterPage({
                   Roll all creature initiative
                 </Button>
               </div>
+              <p className="text-xs text-muted">
+                Refreshing stats updates every group of the same creature in this draft.
+              </p>
               <div className="space-y-3">
                 {encounter.creatureGroups.map((group, index) => {
                   const creature = encounter.creatureSnapshots[group.creatureId]
+                  const savedCreature = creatures.find(
+                    (item) => item.id === group.creatureId,
+                  )
                   return (
                     <div
                       key={group.id}
-                      className="grid grid-cols-1 gap-3 border border-line p-3 sm:grid-cols-[minmax(0,1fr)_6rem_minmax(9rem,auto)_auto_auto] sm:items-end"
+                      className="grid grid-cols-1 gap-3 border border-line p-3 sm:grid-cols-[minmax(0,1fr)_6rem_minmax(9rem,auto)_auto_auto_auto] sm:items-end"
                     >
                       <div>
                         <strong className="block text-sm text-ink">
@@ -296,6 +304,18 @@ export function EncounterPage({
                       >
                         Roll
                       </Button>
+                      {savedCreature ? (
+                        <Button
+                          aria-label={`Refresh stats for ${creature?.name ?? 'creature'} group ${index + 1}`}
+                          onClick={() => onRefreshCreatureStats(group.creatureId)}
+                        >
+                          Refresh stats
+                        </Button>
+                      ) : (
+                        <span className="self-center text-xs text-muted">
+                          No saved copy
+                        </span>
+                      )}
                       <Button variant="danger" onClick={() => onRemoveGroup(group.id)}>
                         Remove group
                       </Button>
