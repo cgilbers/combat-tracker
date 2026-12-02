@@ -3,6 +3,8 @@ import { Button } from '../components/Button'
 import { FieldLabel, TextInput } from '../components/FormControls'
 import { Panel } from '../components/Panel'
 import { SectionHeading } from '../components/SectionHeading'
+import { PastedCreatureImporter } from '../creatures/PastedCreatureImporter'
+import type { CreatureFormDraft } from '../creatures/pastedCreatureParser'
 import {
   formatNamedEntries,
   formatNumericEntries,
@@ -181,6 +183,15 @@ export function CreaturePage({
 
   const updateForm = <K extends keyof CreatureForm>(key: K, value: CreatureForm[K]) => {
     setForm((currentForm) => ({ ...currentForm, [key]: value }))
+  }
+
+  const usePastedDraft = (draft: CreatureFormDraft) => {
+    beginCreating()
+    setForm((currentForm) => ({
+      ...currentForm,
+      ...draft,
+      abilities: { ...currentForm.abilities, ...draft.abilities },
+    }))
   }
 
   const buildCreature = (): Creature => {
@@ -380,6 +391,7 @@ export function CreaturePage({
       </Button>
     </div>
       <SrdCreatureImporter creatures={creatures} onImportCreature={onSaveCreature} />
+      <PastedCreatureImporter onUseDraft={usePastedDraft} />
       <p className="mb-4 mt-5 border-t border-line pt-4 font-mono text-[10px] tracking-[.3px] text-muted">
         {editingCreature ? `Editing ${editingCreature.source.toUpperCase()} creature` : 'Creating a custom creature'}
       </p>
